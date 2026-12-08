@@ -7,4 +7,4 @@ MY_PROJECT=os.environ.get("MY_API_KEY")
 
 @app.get('/')
 def read_index():
-    return {'hello2':MY_PROJECT}
+    return {'hello3':MY_PROJECT}
