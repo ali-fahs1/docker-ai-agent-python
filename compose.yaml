@@ -1,0 +1,37 @@
+services:
+  back-end:
+    
+    build:
+       context: ./back-end
+       dockerfile: Dockerfile
+    ports:
+       - 8080:8000
+    command: uvicorn main:app --host 0.0.0.0 --port 8000
+    environment:
+      - PORT=8000
+      - MY_PROJECT=hello world
+    env_file:
+      - .env.sample
+    volumes:
+      - ./back-end/src:/app
+    develop:
+      watch:
+         - action: rebuild
+           path: back-end/requirements.txt
+         - action: rebuild
+           path: back-end/Dockerfile
+         - action: restart
+           path: back-end/src
+
+  static_html:
+    
+    build:
+       context: ./static_html
+       dockerfile: static.Dockerfile
+    ports:
+       - 8000:8000
+    command: python -m http.server 8000
+    volumes:
+      - ./static_html/src:/app
+
+
