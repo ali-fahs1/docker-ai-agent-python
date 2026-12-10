@@ -14,6 +14,9 @@ services:
       - .env.sample
     volumes:
       - ./back-end/src:/app
+    depends_on:
+       db_service:
+         condition: service_healthy
     develop:
       watch:
          - action: rebuild
@@ -22,7 +25,23 @@ services:
            path: back-end/Dockerfile
          - action: restart
            path: back-end/src
+  db_service:
 
+    image: postgres:17.5
+
+    ports:
+      - 5432:5432
+    environment:
+      - POSTGRES_USER=dbuser
+      - POSTGRES_PASSWORD=db-password
+      - POSTGRES_DB=mydb
+    volumes:
+      - dc_managed_db_volume:/var/lib/postgresql/data
+    healthcheck:
+          test: ["CMD-SHELL", "pg_isready -U your_user -d your_db"]
+          interval: 5s
+          timeout: 5s
+          retries: 5
   static_html:
     
     build:
@@ -35,3 +54,5 @@ services:
       - ./static_html/src:/app
 
 
+volumes:
+  dc_managed_db_volume:
