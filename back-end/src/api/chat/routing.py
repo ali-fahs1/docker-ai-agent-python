@@ -25,6 +25,7 @@ def checkhealth():
 def chat_list_messages(session: Session = Depends(get_session)):
     query = select(ChatMessage) # sql -> query
     results = session.exec(query).fetchall()[:10]
+    results.append("imad inta bi 5atar")
     return results 
 
 
@@ -61,3 +62,13 @@ def chat_create_message(
     # if not messages:
     #     raise HTTPException(status_code=400, detail="Error with supervisor")
     # return messages[-1]
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
