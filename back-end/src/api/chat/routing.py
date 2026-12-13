@@ -7,8 +7,9 @@ from sqlmodel import Session, select
 
 from api.db import get_session
 # from api.ai.agents import get_supervisor
-# from api.ai.schemas import EmailMessageSchema, SupervisorMessageSchema
-# from api.ai.services import generate_email_message
+from api.ai.schemas import EmailMessageSchema
+# , SupervisorMessageSchema
+from api.ai.services import generate_email_message
 from .models import ChatMessagePayload, ChatMessage,ChatMessageListItem
 
 
@@ -25,7 +26,6 @@ def checkhealth():
 def chat_list_messages(session: Session = Depends(get_session)):
     query = select(ChatMessage) # sql -> query
     results = session.exec(query).fetchall()[:10]
-    results.append("imad inta bi 5atar")
     return results 
 
 
@@ -33,7 +33,7 @@ def chat_list_messages(session: Session = Depends(get_session)):
 
 
 
-@router.post("/", response_model=ChatMessage)
+@router.post("/", response_model=EmailMessageSchema)
 def chat_create_message(
     payload:ChatMessagePayload,
     session: Session = Depends(get_session)
@@ -41,11 +41,9 @@ def chat_create_message(
     data = payload.model_dump() # pydantic -> dict
     obj = ChatMessage.model_validate(data)
     session.add(obj)
-    print("here")
-    print(obj)
     session.commit()
-    session.refresh(obj)  # Fetches the generated id from the DB
-    return obj
+    response=generate_email_message(payload.message)
+    return response
     # thread_id = uuid.uuid4()
     # supe = get_supervisor(checkpointer=checkpointer)
     # msg_data = {
